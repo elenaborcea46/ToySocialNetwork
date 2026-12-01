@@ -1,4 +1,5 @@
-import database.DatabaseConnection;
+package application;
+
 import domain.Friendship;
 import domain.Tuple;
 import domain.User;
@@ -42,12 +43,12 @@ import java.util.Properties;
  * @see RepositoryFactory
  * @see ConsoleUI
  */
-public class main {
+public class Main {
 
     /**
-     * Prevents instantiation of the main class.
+     * Prevents instantiation of the application.main class.
      */
-    private main() {
+    private Main() {
     }
 
     /**
@@ -71,7 +72,7 @@ public class main {
 
     /**
      * Loads the application configuration from
-     * src/main/resources/config.properties.
+     * src/application.main/resources/config.properties.
      *
      * @return the loaded configuration
      */
@@ -79,7 +80,7 @@ public class main {
 
         Properties properties = new Properties();
 
-        try(InputStream input = main.class.getClassLoader().getResourceAsStream("config.properties")){
+        try(InputStream input = Main.class.getClassLoader().getResourceAsStream("config.properties")){
             if(input == null){
                 throw new IllegalStateException("Configuration file config.properties was not found.");
             }

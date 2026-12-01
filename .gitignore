@@ -5,14 +5,14 @@
 /build/
 
 # Local database credentials
-/src/main/resources/config.properties
+/src/application.Main/resources/config.properties
 
 # IntelliJ
 .idea/
 *.iml
 *.class
 out/
-!**/src/main/**/out/
+!**/src/application.Main/**/out/
 !**/src/test/**/out/
 .kotlin
 
@@ -25,7 +25,7 @@ out/
 .springBeans
 .sts4-cache
 bin/
-!**/src/main/**/bin/
+!**/src/application.Main/**/bin/
 !**/src/test/**/bin/
 
 ### NetBeans ###

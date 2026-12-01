@@ -51,7 +51,7 @@ The repository implementation can be selected through application configuration.
 The application follows a layered architecture to separate responsibilities.
 
 ```text
-src/main/
+src/application.Main/
 ├── java/
 │   ├── domain/
 │   │   ├── Entity.java
@@ -77,7 +77,7 @@ src/main/
 │   │   └── NetworkService.java
 │   ├── ui/
 │   │   └── ConsoleUI.java
-│   └── main.java
+│   └── application.Main.java
 └── resources/
     ├── config.properties
     └── config.example.properties
@@ -99,7 +99,7 @@ Additional configuration, exception, and repository-related classes are included
 
 ## Database Structure
 
-The PostgreSQL database is named `socialnetwork` and contains two main tables.
+The PostgreSQL database is named `socialnetwork` and contains two application.Main tables.
 
 ### Users
 
@@ -172,7 +172,7 @@ Select the `DATABASE`, `FILE`, or `MEMORY` repository implementation using the p
 3. Configure the application properties.
 4. Create the PostgreSQL database and tables if using database persistence.
 5. Start the PostgreSQL server.
-6. Run the application's main class.
+6. Run the application's application.Main class.
 
 Alternatively, use the Gradle run task if configured in the project.
 

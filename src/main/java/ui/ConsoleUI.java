@@ -61,7 +61,7 @@ public class ConsoleUI {
     }
 
     /**
-     * Displays the main menu of the application.
+     * Displays the application.main menu of the application.
      */
     private void printMenu() {
         System.out.println("\n===== TOY SOCIAL NETWORK =====");
