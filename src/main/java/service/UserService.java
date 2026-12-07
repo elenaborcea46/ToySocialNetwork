@@ -7,6 +7,9 @@ import exceptions.RepositoryException;
 import exceptions.ValidationException;
 import repository.Repository;
 
+import util.events.ChangeEvent;
+import util.events.ChangeEventType;
+import util.observer.AbstractObservable;
 import util.paging.Page;
 import util.paging.Pageable;
 import repository.PagingRepository;
@@ -28,7 +31,7 @@ import java.util.function.Predicate;
  * @see User
  * @see Repository
  */
-public class UserService {
+public class UserService extends AbstractObservable<ChangeEvent<?>> {
     private final Repository<Long, User> userRepository;
 
     private final Repository<Tuple<Long, Long>, Friendship> friendshipRepository;
@@ -81,6 +84,8 @@ public class UserService {
             throw new RepositoryException("A user with this ID already exists.");
         }
 
+        notifyObservers(new ChangeEvent<>(ChangeEventType.ADD, user));
+
         return user.getId();
     }
 
@@ -89,21 +94,37 @@ public class UserService {
      * Removes a user and all friendships involving that user.
      *
      * @param id the identifier of the user to remove
-     * @throws IllegalArgumentException if the user does not exist
+     * @throws RepositoryException if the user does not exist
+     *                             or cannot be removed
      */
-    public void removeUser(Long id){
+    public void removeUser(Long id) {
 
-        findUser(id);
+        User user = findUser(id);
 
-        List<Tuple<Long, Long>> friendshipsToRemove = StreamSupport.stream(friendshipRepository.findAll().spliterator(), false)
-                .filter(friendship -> friendship.getIdUser1().equals(id) || friendship.getIdUser2().equals(id))
-                .map(Friendship::getId)
-                .toList();
+        List<Tuple<Long, Long>> friendshipsToRemove =
+                StreamSupport.stream(
+                                friendshipRepository.findAll().spliterator(),
+                                false
+                        )
+                        .filter(friendship ->
+                                friendship.getIdUser1().equals(id)
+                                        || friendship.getIdUser2().equals(id))
+                        .map(Friendship::getId)
+                        .toList();
 
         friendshipsToRemove.forEach(friendshipRepository::delete);
 
-        userRepository.delete(id);
+        Optional<User> result = userRepository.delete(id);
 
+        if (result.isEmpty()) {
+            throw new RepositoryException(
+                    "The user could not be removed."
+            );
+        }
+
+        notifyObservers(
+                new ChangeEvent<>(ChangeEventType.DELETE, user)
+        );
     }
 
     /**
@@ -123,6 +144,8 @@ public class UserService {
         if(result.isPresent()){
             throw new RepositoryException("Nu exista utilizatorul cu ID-ul " + id);
         }
+
+        notifyObservers(new ChangeEvent<>(ChangeEventType.UPDATE, user));
     }
 
 

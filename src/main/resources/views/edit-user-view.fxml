@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="controller.EditUserController"
+      prefWidth="400"
+      prefHeight="250"
+      spacing="15">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <Label fx:id="titleLabel"
+           text="User details">
+
+        <font>
+            <Font name="System Bold" size="22"/>
+        </font>
+
+    </Label>
+
+    <!-- FIRST NAME -->
+
+    <VBox spacing="5">
+
+        <Label text="First name"/>
+
+        <TextField fx:id="firstNameField"
+                   promptText="Enter first name"/>
+
+    </VBox>
+
+    <!-- LAST NAME -->
+
+    <VBox spacing="5">
+
+        <Label text="Last name"/>
+
+        <TextField fx:id="lastNameField"
+                   promptText="Enter last name"/>
+
+    </VBox>
+
+    <!-- BUTTONS -->
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+
+        <Button fx:id="cancelButton"
+                text="Cancel"
+                cancelButton="true"/>
+
+        <Button fx:id="saveButton"
+                text="Save"
+                defaultButton="true"/>
+
+    </HBox>
+
+</VBox>

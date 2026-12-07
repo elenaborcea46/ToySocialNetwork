@@ -7,6 +7,9 @@ import exceptions.RepositoryException;
 import exceptions.ValidationException;
 import repository.FriendshipDatabaseRepository;
 import repository.Repository;
+import util.events.ChangeEvent;
+import util.events.ChangeEventType;
+import util.observer.AbstractObservable;
 import util.paging.Page;
 import util.paging.Pageable;
 import validation.Validator;
@@ -27,7 +30,7 @@ import java.util.Optional;
  * @see Friendship
  * @see Repository
  */
-public class FriendshipService {
+public class FriendshipService extends AbstractObservable<ChangeEvent<?>> {
 
     private final Repository<Tuple<Long, Long>, Friendship> friendshipRepository;
     private final Repository<Long, User> userRepository;
@@ -74,6 +77,10 @@ public class FriendshipService {
         if(result.isPresent()){
             throw new RepositoryException("These users are already friends.");
         }
+
+        notifyObservers(
+                new ChangeEvent<>(ChangeEventType.ADD, friendship)
+        );
     }
 
     /**
@@ -82,12 +89,27 @@ public class FriendshipService {
      * @param idUser1 first user identifier
      * @param idUser2 second user identifier
      * @throws RepositoryException if the friendship does not exist
+     *                             or cannot be removed
      */
-    public void removeFriendship(Long idUser1, Long idUser2){
+    public void removeFriendship(Long idUser1, Long idUser2) {
 
-        Friendship friendship = findFriendship(idUser1, idUser2).orElseThrow( () -> new RepositoryException("Prietenia nu exista!"));
+        Friendship friendship = findFriendship(idUser1, idUser2)
+                .orElseThrow(() -> new RepositoryException(
+                        "Prietenia nu exista!"
+                ));
 
-        friendshipRepository.delete(friendship.getId());
+        Optional<Friendship> result =
+                friendshipRepository.delete(friendship.getId());
+
+        if (result.isEmpty()) {
+            throw new RepositoryException(
+                    "The friendship could not be removed."
+            );
+        }
+
+        notifyObservers(
+                new ChangeEvent<>(ChangeEventType.DELETE, friendship)
+        );
     }
 
 
@@ -141,6 +163,10 @@ public class FriendshipService {
         if(result.isPresent()){
             throw new RepositoryException("Prietenia nu exista!");
         }
+
+        notifyObservers(
+                new ChangeEvent<>(ChangeEventType.UPDATE, friendship)
+        );
     }
 
 

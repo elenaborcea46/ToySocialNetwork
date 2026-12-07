@@ -7,4 +7,5 @@ module toysocialnetwork{
     exports application;
 
     opens domain to javafx.base;
+    opens controller to javafx.fxml;
 }

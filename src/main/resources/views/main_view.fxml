@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.MainController"
+            prefWidth="1100"
+            prefHeight="750">
+
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <!--HEADER -->
+
+    <top>
+        <VBox spacing="10">
+
+            <Label text="ToySocialNetwork">
+                <font>
+                    <Font name="System Bold" size="26"/>
+                </font>
+            </Label>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+
+                <Label text="Current user:"/>
+
+                <ComboBox fx:id="currentUserComboBox"
+                          promptText="Select a user"
+                          prefWidth="250"/>
+
+            </HBox>
+
+            <Separator/>
+
+        </VBox>
+    </top>
+
+    <!-- USERS AND FRIENDS -->
+
+    <center>
+        <HBox spacing="20">
+
+            <padding>
+                <Insets top="15" bottom="15"/>
+            </padding>
+
+            <!-- USERS SECTION -->
+
+            <VBox spacing="10"
+                  prefWidth="530"
+                  HBox.hgrow="ALWAYS">
+
+                <Label text="All users">
+                    <font>
+                        <Font name="System Bold" size="18"/>
+                    </font>
+                </Label>
+
+                <TableView fx:id="usersTable"
+                           VBox.vgrow="ALWAYS">
+
+                    <columns>
+
+                        <TableColumn fx:id="userIdColumn"
+                                     text="ID"
+                                     prefWidth="70"/>
+
+                        <TableColumn fx:id="userFirstNameColumn"
+                                     text="First name"
+                                     prefWidth="210"/>
+
+                        <TableColumn fx:id="userLastNameColumn"
+                                     text="Last name"
+                                     prefWidth="210"/>
+
+                    </columns>
+
+                </TableView>
+
+                <!-- USERS PAGINATION -->
+
+                <HBox spacing="10" alignment="CENTER">
+
+                    <Button fx:id="previousUsersButton"
+                            text="Previous"/>
+
+                    <Label fx:id="usersPageLabel"
+                           text="Page 1 of 1"/>
+
+                    <Button fx:id="nextUsersButton"
+                            text="Next"/>
+
+                </HBox>
+
+                <!-- USER CRUD -->
+
+                <HBox spacing="10" alignment="CENTER">
+
+                    <Button fx:id="addUserButton"
+                            text="Add user"/>
+
+                    <Button fx:id="editUserButton"
+                            text="Edit user"/>
+
+                    <Button fx:id="deleteUserButton"
+                            text="Delete user"/>
+
+                </HBox>
+
+                <Button fx:id="sendRequestButton"
+                        text="Send friend request"
+                        maxWidth="Infinity"/>
+
+            </VBox>
+
+            <Separator orientation="VERTICAL"/>
+
+            <!-- FRIENDS SECTION -->
+
+            <VBox spacing="10"
+                  prefWidth="530"
+                  HBox.hgrow="ALWAYS">
+
+                <Label text="My friends">
+                    <font>
+                        <Font name="System Bold" size="18"/>
+                    </font>
+                </Label>
+
+                <TableView fx:id="friendsTable"
+                           VBox.vgrow="ALWAYS">
+
+                    <columns>
+
+                        <TableColumn fx:id="friendIdColumn"
+                                     text="ID"
+                                     prefWidth="70"/>
+
+                        <TableColumn fx:id="friendFirstNameColumn"
+                                     text="First name"
+                                     prefWidth="210"/>
+
+                        <TableColumn fx:id="friendLastNameColumn"
+                                     text="Last name"
+                                     prefWidth="210"/>
+
+                    </columns>
+
+                </TableView>
+
+                <!-- FRIENDS PAGINATION -->
+
+                <HBox spacing="10" alignment="CENTER">
+
+                    <Button fx:id="previousFriendsButton"
+                            text="Previous"/>
+
+                    <Label fx:id="friendsPageLabel"
+                           text="Page 1 of 1"/>
+
+                    <Button fx:id="nextFriendsButton"
+                            text="Next"/>
+
+                </HBox>
+
+                <Button fx:id="removeFriendButton"
+                        text="Remove friend"
+                        maxWidth="Infinity"/>
+
+            </VBox>
+
+        </HBox>
+    </center>
+
+    <!-- FRIEND REQUESTS SECTION -->
+
+    <bottom>
+        <VBox spacing="10">
+
+            <Separator/>
+
+            <Label text="Received friend requests">
+                <font>
+                    <Font name="System Bold" size="18"/>
+                </font>
+            </Label>
+
+            <TableView fx:id="requestsTable"
+                       prefHeight="180">
+
+                <columns>
+
+                    <TableColumn fx:id="requestIdColumn"
+                                 text="ID"
+                                 prefWidth="80"/>
+
+                    <TableColumn fx:id="requestFromColumn"
+                                 text="From"
+                                 prefWidth="300"/>
+
+                    <TableColumn fx:id="requestDateColumn"
+                                 text="Date"
+                                 prefWidth="300"/>
+
+                    <TableColumn fx:id="requestStatusColumn"
+                                 text="Status"
+                                 prefWidth="200"/>
+
+                </columns>
+
+            </TableView>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+
+                <Button fx:id="acceptRequestButton"
+                        text="Accept request"/>
+
+                <Button fx:id="rejectRequestButton"
+                        text="Reject request"/>
+
+            </HBox>
+
+        </VBox>
+    </bottom>
+
+</BorderPane>
