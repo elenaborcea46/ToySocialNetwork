@@ -146,6 +146,16 @@ public class ReportService {
 
     }
 
+    /**
+     * Generates a ranking of the top N users based on
+     * their number of friends.
+     * Users with the same number of friends are ordered
+     * alphabetically by last name and first name.
+     *
+     * @param n the maximum number of users to return
+     * @return the sorted list of user statistics
+     * @throws ValidationException if n is not positive
+     */
     public List<UserStat> getTopUsers(int n){
 
         if(n <= 0){
@@ -171,7 +181,73 @@ public class ReportService {
                 .collect(Collectors.toList());
     }
 
-    //public List<FriendSuggestion> getFriendSuggestions(Long userId){}
+    /**
+     * Generates friend suggestions for the specified user
+     * based on their friends' connections.
+     *
+     * The current user and existing friends are excluded.
+     * Suggestions are sorted by the number of mutual friends
+     * in descending order.
+     *
+     * @param userId the current user's ID
+     * @return the sorted list of friend suggestions
+     * @throws ValidationException if the user ID is invalid
+     *         or the user does not exist
+     */
+    public List<FriendSuggestion> getFriendSuggestions(Long userId){
+        if (userId == null || userId <= 0) {
+            throw new ValidationException(
+                    "Current user ID must be positive."
+            );
+        }
+
+        Map<Long, User> usersById = buildUserMap();
+
+        if (!usersById.containsKey(userId)) {
+            throw new ValidationException(
+                    "Current user does not exist."
+            );
+        }
+
+        //Build the friendship graph
+        Map<Long, Set<Long>> friendshipMap = buildFriendshipMap();
+
+        //Get the current user's friends
+        Set<Long> currentFriends = friendshipMap.getOrDefault(userId, Set.of());
+
+        //Count mutual friends for each candidate
+        Map<Long, Long> commonFriendsCount =
+                currentFriends.stream()
+                        .flatMap(friendId -> friendshipMap
+                                .getOrDefault(friendId, Set.of())
+                                .stream())
+                        .filter(candidateId -> !candidateId.equals(userId) && !currentFriends.contains(candidateId))
+                        .collect(Collectors.groupingBy(
+                                Function.identity(),
+                                Collectors.counting()
+                        ));
+
+        //Transform candidates into records and sort them
+        return commonFriendsCount.entrySet().stream()
+                .map(entry -> new FriendSuggestion(
+                        usersById.get(entry.getKey()),
+                        entry.getValue()
+                ))
+                .sorted(
+                        Comparator.comparingLong(
+                                FriendSuggestion::numberOfMutualFriends
+                        )
+                                .reversed()
+                                .thenComparing(suggestion ->
+                                        suggestion.user().getLastName())
+                                .thenComparing(suggestion ->
+                                        suggestion.user().getFirstName()
+                                )
+
+
+                )
+                .collect(Collectors.toList());
+     }
 
     //public StatisticsReport getStatistics(Long userId){}
 
