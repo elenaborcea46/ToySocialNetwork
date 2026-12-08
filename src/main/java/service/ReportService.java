@@ -1,19 +1,14 @@
 package service;
 
-import domain.FriendRequest;
-import domain.Friendship;
-import domain.Tuple;
-import domain.User;
+import domain.*;
 import domain.reports.*;
 import exceptions.ValidationException;
 import repository.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.time.YearMonth;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -249,7 +244,87 @@ public class ReportService {
                 .collect(Collectors.toList());
      }
 
-    //public StatisticsReport getStatistics(Long userId){}
+
+    /**
+     * Generates statistical information for the specified user,
+     * including friend requests grouped by status and
+     * friendships grouped by creation month.
+     *
+     * @param userId the current user's ID
+     * @return the complete statistical report
+     * @throws ValidationException if the user ID is invalid
+     *         or the user does not exist
+     */
+    public StatisticsReport getStatistics(Long userId){
+        //Validate the current user
+        if (userId == null || userId <= 0) {
+            throw new ValidationException(
+                    "Current user ID must be positive."
+            );
+        }
+
+        if (userRepository.findOne(userId).isEmpty()) {
+            throw new ValidationException(
+                    "Current user does not exist."
+            );
+        }
+
+        //Count friend requests by status
+        Map<FriendRequestStatus, Long> requestCounts =
+                toStream(friendRequestRepository.findAll())
+                        .filter(request ->
+                                   request.getFrom().equals(userId)
+                                   || request.getTo().equals(userId))
+                        .collect(Collectors.groupingBy(
+                                FriendRequest::getStatus,
+                                Collectors.counting()
+                        ));
+
+        //Include all possible request statuses
+        List<RequestStatusStat> requestStats =
+                Arrays.stream(FriendRequestStatus.values())
+                        .map(status -> new RequestStatusStat(
+                                status,
+                                requestCounts.getOrDefault(status, 0L)
+                        ))
+                        .collect(Collectors.toList());
+
+        //Count friendships by creation month
+        Map<YearMonth, Long> friendshipCounts =
+                toStream(friendshipRepository.findAll())
+
+                        .filter(friendship ->
+                                friendship.getIdUser1().equals(userId)
+                                        || friendship.getIdUser2().equals(userId))
+
+                        .collect(Collectors.groupingBy(
+                                friendship -> YearMonth.from(
+                                        friendship.getFriendsFrom()
+                                ),
+                                Collectors.counting()
+                        ));
+
+        // Transform monthly counts into records
+        List<MonthlyFriendshipStat> friendshipStats =
+                friendshipCounts.entrySet().stream()
+
+                        .map(entry -> new MonthlyFriendshipStat(
+                                entry.getKey(),
+                                entry.getValue()
+                        ))
+
+                        .sorted(Comparator.comparing(
+                                MonthlyFriendshipStat::month
+                        ))
+
+                        .collect(Collectors.toList());
+
+        //Return the complete statistical report
+        return new StatisticsReport(
+                requestStats,
+                friendshipStats
+        );
+    }
 
     private <T> Stream<T> toStream(Iterable<T> elements){
         return StreamSupport.stream(elements.spliterator(), false);
