@@ -146,7 +146,30 @@ public class ReportService {
 
     }
 
-    //public List<UserStat> getTopUsers(int n){}
+    public List<UserStat> getTopUsers(int n){
+
+        if(n <= 0){
+            throw new ValidationException("The number of users must be positive.");
+        }
+
+        Map<Long, Set<Long>> friendshipMap = buildFriendshipMap();
+
+        return toStream(userRepository.findAll())
+                .map(user -> new UserStat(
+                        user,
+                        friendshipMap
+                                .getOrDefault(user.getId(), Set.of())
+                                .size()
+                ))
+                .sorted(
+                        Comparator.comparingLong(UserStat::numberOfFriends)
+                                .reversed()
+                                .thenComparing(stat -> stat.user().getLastName())
+                                .thenComparing(stat -> stat.user().getFirstName())
+                )
+                .limit(n)
+                .collect(Collectors.toList());
+    }
 
     //public List<FriendSuggestion> getFriendSuggestions(Long userId){}
 
