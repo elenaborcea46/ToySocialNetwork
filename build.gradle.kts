@@ -18,9 +18,19 @@ javafx{
 
 dependencies {
     implementation("org.postgresql:postgresql:42.7.7")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.mockito:mockito-core:5.15.2")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.15.2")
+
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 application {
     mainModule.set("toysocialnetwork");
     mainClass.set("application.StartApplication")
+}
+
+tasks.test{
+    useJUnitPlatform()
 }
