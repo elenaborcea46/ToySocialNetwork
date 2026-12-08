@@ -4,13 +4,13 @@ import domain.FriendRequest;
 import domain.Friendship;
 import domain.Tuple;
 import domain.User;
-import domain.reports.FriendSuggestion;
-import domain.reports.HistoryEntry;
-import domain.reports.StatisticsReport;
-import domain.reports.UserStat;
+import domain.reports.*;
+import exceptions.ValidationException;
 import repository.Repository;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,7 +39,112 @@ public class ReportService {
         this.friendRequestRepository = friendRequestRepository;
     }
 
-    //public List<HistoryEntry> getHistory(Long userId, LocalDate from, LocalDate to){}
+
+    /**
+     * Checks whether an activity occurred within
+     * the specified inclusive date range.
+     *
+     * @param dateTime the activity date and time
+     * @param from the start date
+     * @param to the end date
+     * @return true if the activity is within the specified period
+     */
+    private boolean isInPeriod(
+            LocalDateTime dateTime,
+            LocalDate from,
+            LocalDate to
+    ){
+        LocalDate date = dateTime.toLocalDate();
+
+        return !date.isBefore(from) && !date.isAfter(to);
+    }
+
+    /**
+     * Generates the chronological activity history of
+     * a user within the specified date range.
+     *
+     * @param userId the current user's ID
+     * @param from the start date, inclusive
+     * @param to the end date, inclusive
+     * @return the chronological list of activities
+     */
+    public List<HistoryEntry> getHistory(Long userId, LocalDate from, LocalDate to){
+
+
+       if(userId == null || userId <= 0){
+           throw new ValidationException("Current user ID cannot be null or less than zero.");
+       }
+
+
+       if(from == null || to == null){
+           throw new ValidationException("From or To cannot be null.");
+       }
+
+       if(from.isAfter(to)){
+           throw new ValidationException("Start date cannot be after end date.");
+       }
+
+        Map<Long, User> usersById = buildUserMap();
+
+        if(!usersById.containsKey(userId)){
+            throw new ValidationException("Current user does not exist.");
+        }
+
+
+       //Build friendship history
+       Stream<HistoryEntry> friendshipHistory = toStream(friendshipRepository.findAll())
+               .filter(friendship -> friendship.getIdUser1().equals(userId)
+                                                || friendship.getIdUser2().equals(userId))
+               .filter(friendship -> isInPeriod(friendship.getFriendsFrom(), from, to))
+               .map(friendship -> {
+                   Long otherUserId = friendship.getIdUser1().equals(userId)
+                                      ? friendship.getIdUser2()
+                                      : friendship.getIdUser1();
+
+                   HistoryEntry entry = new HistoryEntry(
+                                   friendship.getFriendsFrom(),
+                                   ActivityType.FRIENDSHIP_CREATED,
+                                   usersById.get(otherUserId),
+                                   null
+                   );
+
+                   return entry;
+               });
+
+        //Build friend request history
+        Stream<HistoryEntry> requestHistory =
+                toStream(friendRequestRepository.findAll())
+                        .filter(request ->
+                                 request.getFrom().equals(userId)
+                                 || request.getTo().equals(userId))
+                        .filter(request -> isInPeriod(request.getDate(), from, to))
+                        .map(request -> {
+                            boolean sent = request.getFrom().equals(userId);
+
+                            Long otherUserId = sent
+                                              ? request.getTo()
+                                              : request.getFrom();
+
+                            ActivityType activityType = sent
+                                                        ? ActivityType.REQUEST_SENT
+                                                        : ActivityType.REQUEST_RECEIVED;
+                            HistoryEntry entry = new HistoryEntry(
+                                    request.getDate(),
+                                    activityType,
+                                    usersById.get(otherUserId),
+                                    request.getStatus()
+                            );
+
+                            return entry;
+                        });
+
+        //Combine, sort and collect both histories
+        return Stream.concat(friendshipHistory, requestHistory)
+                .sorted(Comparator.comparing(HistoryEntry::date))
+                .collect(Collectors.toList());
+
+
+    }
 
     //public List<UserStat> getTopUsers(int n){}
 
