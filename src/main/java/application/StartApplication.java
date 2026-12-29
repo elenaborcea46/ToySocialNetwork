@@ -22,6 +22,7 @@ import repository.FriendRequestDatabaseRepository;
 import service.UserService;
 import service.FriendshipService;
 import service.FriendRequestService;
+import service.ReportService;
 
 import validation.Validator;
 import validation.UserValidator;
@@ -145,6 +146,12 @@ public class StartApplication extends Application {
                             friendRequestRepository
                     );
 
+            ReportService reportService = new ReportService(
+                    userRepository,
+                    friendshipRepository,
+                    friendRequestRepository
+            );
+
 
             // 5. Load the main FXML view
 
@@ -181,6 +188,7 @@ public class StartApplication extends Application {
                     userService,
                     friendshipService,
                     friendRequestService,
+                    reportService,
                     pageSize
             );
 

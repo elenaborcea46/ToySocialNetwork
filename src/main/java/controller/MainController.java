@@ -21,6 +21,7 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
+import service.ReportService;
 import service.UserService;
 import service.FriendshipService;
 import service.FriendRequestService;
@@ -53,6 +54,8 @@ public class MainController
 
     private FriendRequestService friendRequestService;
 
+    private ReportService reportService;
+
 
     // =========================
     // CURRENT USER
@@ -60,6 +63,10 @@ public class MainController
 
     @FXML
     private ComboBox<User> currentUserComboBox;
+
+    //Reports
+    @FXML
+    private Button reportsButton;
 
 
     // =========================
@@ -216,12 +223,14 @@ public class MainController
      * @param userService the user service
      * @param friendshipService the friendship service
      * @param friendRequestService the friend request service
+     * @param reportService the report service
      * @param pageSize the number of elements per page
      */
     public void setServices(
             UserService userService,
             FriendshipService friendshipService,
             FriendRequestService friendRequestService,
+            ReportService reportService,
             int pageSize) {
 
         if (pageSize <= 0) {
@@ -233,6 +242,7 @@ public class MainController
         this.userService = userService;
         this.friendshipService = friendshipService;
         this.friendRequestService = friendRequestService;
+        this.reportService = reportService;
         this.pageSize = pageSize;
 
         userService.addObserver(this);
@@ -424,6 +434,10 @@ public class MainController
 
         rejectRequestButton.setOnAction(
                 event -> handleRejectRequest()
+        );
+
+        reportsButton.setOnAction(
+                event -> handleOpenReports()
         );
     }
 
@@ -891,6 +905,73 @@ public class MainController
                 )
         );
     }
+
+
+
+
+    // REPORTS
+    /**
+     * Opens the reports window for the currently
+     * selected user.
+     */
+    private void handleOpenReports() {
+
+        User currentUser = currentUserComboBox.getValue();
+
+        if (currentUser == null) {
+
+            MessageAlert.showError(
+                    getOwnerWindow(),
+                    "Please select a current user."
+            );
+
+            return;
+        }
+
+        try {
+
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource(
+                            "/views/reports-view.fxml"
+                    )
+            );
+
+            Parent root = loader.load();
+
+            Stage reportsStage = new Stage();
+
+            reportsStage.setTitle("Social Network Reports");
+
+            reportsStage.initOwner(getOwnerWindow());
+
+            reportsStage.initModality(Modality.WINDOW_MODAL);
+
+            reportsStage.setScene(new Scene(root));
+
+            reportsStage.setMinWidth(850);
+            reportsStage.setMinHeight(550);
+
+            ReportController controller =
+                    loader.getController();
+
+            controller.setContext(
+                    reportService,
+                    currentUser
+            );
+
+            reportsStage.show();
+
+        } catch (IOException e) {
+             e.printStackTrace();
+
+            MessageAlert.showError(
+                    getOwnerWindow(),
+                    "Could not open reports window: "
+                            + e.getMessage()
+            );
+        }
+    }
+
 
 
     // =========================

@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane prefWidth="1000.0" prefHeight="650.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.ReportController">
+
+    <!-- HEADER -->
+    <top>
+        <VBox spacing="5.0" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="15.0" right="15.0"
+                        bottom="15.0" left="15.0"/>
+            </padding>
+
+            <Label text="Reports">
+                <font>
+                    <Font name="System Bold" size="28.0"/>
+                </font>
+            </Label>
+
+            <Label fx:id="currentUserLabel"
+                   text="Current user:">
+                <font>
+                    <Font size="15.0"/>
+                </font>
+            </Label>
+        </VBox>
+    </top>
+
+    <!-- REPORTS -->
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+
+            <tabs>
+
+                <!-- R1 - HISTORY -->
+                <Tab text="History">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding>
+                                <Insets top="15.0" right="15.0"
+                                        bottom="15.0" left="15.0"/>
+                            </padding>
+
+                            <HBox spacing="10.0"
+                                  alignment="CENTER_LEFT">
+
+                                <Label text="From:"/>
+
+                                <DatePicker fx:id="fromDatePicker"
+                                            editable="false"
+                                            promptText="Start date"
+                                            prefWidth="160.0"/>
+
+                                <Label text="To:"/>
+
+                                <DatePicker fx:id="toDatePicker"
+                                            editable="false"
+                                            promptText="End date"
+                                            prefWidth="160.0"/>
+
+                                <Button text="Generate History"
+                                        onAction="#handleGenerateHistory"/>
+
+                            </HBox>
+
+                            <TableView fx:id="historyTable"
+                                       VBox.vgrow="ALWAYS">
+
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                </columnResizePolicy>
+
+                                <columns>
+                                    <TableColumn fx:id="historyDateColumn"
+                                                 text="Date"
+                                                 prefWidth="200.0"/>
+
+                                    <TableColumn fx:id="historyActivityColumn"
+                                                 text="Activity"
+                                                 prefWidth="250.0"/>
+
+                                    <TableColumn fx:id="historyUserColumn"
+                                                 text="User"
+                                                 prefWidth="250.0"/>
+
+                                    <TableColumn fx:id="historyStatusColumn"
+                                                 text="Status"
+                                                 prefWidth="150.0"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="Generate a report to display history."/>
+                                </placeholder>
+
+                            </TableView>
+
+                        </VBox>
+                    </content>
+                </Tab>
+
+
+                <!-- R2 - TOP USERS -->
+                <Tab text="Top Users">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding>
+                                <Insets top="15.0" right="15.0"
+                                        bottom="15.0" left="15.0"/>
+                            </padding>
+
+                            <HBox spacing="10.0"
+                                  alignment="CENTER_LEFT">
+
+                                <Label text="Top N:"/>
+
+                                <Spinner fx:id="topNSpinner"
+                                         editable="false"
+                                         prefWidth="100.0"/>
+
+                                <Button text="Generate Ranking"
+                                        onAction="#handleGenerateRanking"/>
+
+                            </HBox>
+
+                            <TableView fx:id="topUsersTable"
+                                       VBox.vgrow="ALWAYS">
+
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                </columnResizePolicy>
+
+                                <columns>
+                                    <TableColumn fx:id="topFirstNameColumn"
+                                                 text="First Name"
+                                                 prefWidth="300.0"/>
+
+                                    <TableColumn fx:id="topLastNameColumn"
+                                                 text="Last Name"
+                                                 prefWidth="300.0"/>
+
+                                    <TableColumn fx:id="topFriendsColumn"
+                                                 text="Number of Friends"
+                                                 prefWidth="200.0"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="Generate a report to display the ranking."/>
+                                </placeholder>
+
+                            </TableView>
+
+                        </VBox>
+                    </content>
+                </Tab>
+
+
+                <!-- R3 - FRIEND SUGGESTIONS -->
+                <Tab text="Suggestions">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding>
+                                <Insets top="15.0" right="15.0"
+                                        bottom="15.0" left="15.0"/>
+                            </padding>
+
+                            <Button text="Generate Suggestions"
+                                    onAction="#handleGenerateSuggestions"/>
+
+                            <TableView fx:id="suggestionsTable"
+                                       VBox.vgrow="ALWAYS">
+
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                </columnResizePolicy>
+
+                                <columns>
+                                    <TableColumn fx:id="suggestionFirstNameColumn"
+                                                 text="First Name"
+                                                 prefWidth="300.0"/>
+
+                                    <TableColumn fx:id="suggestionLastNameColumn"
+                                                 text="Last Name"
+                                                 prefWidth="300.0"/>
+
+                                    <TableColumn fx:id="mutualFriendsColumn"
+                                                 text="Mutual Friends"
+                                                 prefWidth="200.0"/>
+                                </columns>
+
+                                <placeholder>
+                                    <Label text="Generate a report to display suggestions."/>
+                                </placeholder>
+
+                            </TableView>
+
+                        </VBox>
+                    </content>
+                </Tab>
+
+
+                <!-- R4 - STATISTICS -->
+                <Tab text="Statistics">
+                    <content>
+                        <VBox spacing="10.0">
+                            <padding>
+                                <Insets top="15.0" right="15.0"
+                                        bottom="15.0" left="15.0"/>
+                            </padding>
+
+                            <Button text="Generate Statistics"
+                                    onAction="#handleGenerateStatistics"/>
+
+                            <HBox spacing="15.0"
+                                  alignment="CENTER"
+                                  fillHeight="true"
+                                  VBox.vgrow="ALWAYS">
+
+                                <PieChart fx:id="requestStatusChart"
+                                          title="Friend Requests by Status"
+                                          legendVisible="true"
+                                          labelsVisible="true"
+                                          prefWidth="450.0"
+                                          maxWidth="Infinity"
+                                          HBox.hgrow="ALWAYS"/>
+
+                                <BarChart fx:id="friendshipChart"
+                                          title="New Friendships by Month"
+                                          legendVisible="false"
+                                          prefWidth="450.0"
+                                          maxWidth="Infinity"
+                                          HBox.hgrow="ALWAYS">
+
+                                    <xAxis>
+                                        <CategoryAxis label="Month"
+                                                      side="BOTTOM"/>
+                                    </xAxis>
+
+                                    <yAxis>
+                                        <NumberAxis label="Friendships"
+                                                    side="LEFT"
+                                                    autoRanging="true"
+                                                    forceZeroInRange="true"/>
+                                    </yAxis>
+
+                                </BarChart>
+
+                            </HBox>
+
+                        </VBox>
+                    </content>
+                </Tab>
+
+            </tabs>
+
+        </TabPane>
+    </center>
+
+</BorderPane>
